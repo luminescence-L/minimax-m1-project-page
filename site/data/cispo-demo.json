@@ -1,0 +1,9 @@
+{
+  "note": "简化交互演示数据（非论文原始实验）",
+  "samples": [
+    {"token": "Wait (reflection)", "r": 1.6, "adv": 1},
+    {"token": "However (reflection)", "r": 1.25, "adv": 1},
+    {"token": "ordinary token", "r": 0.95, "adv": 0.6},
+    {"token": "low-probability token", "r": 2.1, "adv": 1}
+  ]
+}

@@ -1,0 +1,37 @@
+<section id="cispo" class="section">
+  <div class="container">
+    <p class="section-kicker">03 · Algorithm</p>
+    <h2>CISPO：裁剪权重，而不是裁剪 token</h2>
+    <p class="lead">PPO/GRPO 通过裁剪 token 更新来约束策略变化，但 M1 的训练中发现：对推理很关键的反思类 token（如 “However”“Wait”）概率低、重要性采样比值高，容易被裁掉，导致后续 off-policy 更新拿不到它们的梯度。</p>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>核心变化</h3>
+        <p>CISPO（Clipped IS-weight Policy Optimization）保留所有 token 的梯度，只对重要性采样权重做上下限裁剪：</p>
+        <p class="math">r̂<sub>i,t</sub> = clip( r<sub>i,t</sub>, 1 − ε<sub>low</sub>, 1 + ε<sub>high</sub> )</p>
+        <p class="math">J = E[ Σ<sub>i</sub> Σ<sub>t</sub> sg(r̂<sub>i,t</sub>) · Â<sub>i,t</sub> · log π<sub>θ</sub>(o<sub>i,t</sub> | q, o<sub>i,&lt;t</sub>) ]</p>
+        <p>论文在实验中不设权重下界，只调 ε<sub>high</sub>（Section 3.1）。</p>
+      </div>
+      <div class="card accent">
+        <h3>论文里的对照结果</h3>
+        <p>在 Qwen2.5-32B-base 的受控实验（AIME 2024）中，CISPO 在相同训练步数下优于 GRPO 和 DAPO；达到与 DAPO 相当的性能只用了 50% 的训练步数。</p>
+        <p class="hint">来源：Figure 2 与 Section 3.1。</p>
+      </div>
+    </div>
+
+    <div class="demo-card" id="cispo-root">
+      <h3>交互演示：裁剪阈值如何影响梯度贡献</h3>
+      <p class="hint">简化演示。假设优势 Â 固定，拖动 ε 查看不同 token 的重要性采样权重被裁剪后的梯度权重；GRPO 会直接屏蔽越界 token 的贡献。</p>
+      <div class="demo-controls">
+        <label for="cispo-eps">ε<sub>high</sub>：<span id="cispo-eps-val">0.20</span></label>
+        <input id="cispo-eps" type="range" min="0.05" max="0.50" step="0.05" value="0.20">
+      </div>
+      <table class="mini-table" id="cispo-table">
+        <thead>
+          <tr><th>token</th><th>原始比值 r</th><th>GRPO 贡献</th><th>CISPO 贡献</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">当 r &gt; 1 + ε 时，GRPO 把该 token 的梯度置零；CISPO 仍保留该 token，但把权重夹到 1 + ε。</p>
+    </div>
+  </div>
+</section>

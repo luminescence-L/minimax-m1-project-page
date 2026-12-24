@@ -1,0 +1,8 @@
+.budget-toggle { display: inline-flex; gap: 6px; background: #eef2ff; padding: 4px; border-radius: 10px; margin-bottom: 14px; }
+.budget-toggle button { border: 0; background: transparent; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; color: var(--muted); font-size: 0.95rem; }
+.budget-toggle button.active { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(15,23,42,0.12); }
+.budget-note { background: #f8fafc; border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 6px; color: #334155; }
+.rl-loop { margin-top: 18px; }
+.loop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.loop span { background: #dbeafe; color: #1e3a8a; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; }
+.loop i { color: var(--muted); font-style: normal; }

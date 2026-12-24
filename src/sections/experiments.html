@@ -1,0 +1,39 @@
+<section id="experiments" class="section alt">
+  <div class="container">
+    <p class="section-kicker">04 · Results</p>
+    <h2>实验结果与训练成本</h2>
+    <p class="lead">下面整理论文 Table 2 中与推理、代码、软件工程和长上下文相关的关键数据；完整表格见原论文。</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Benchmark</th><th>DeepSeek-R1</th><th>DeepSeek-R1-0528</th><th>Qwen3-235B-A22B</th><th>M1-40K</th><th>M1-80K</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AIME 2024</td><td>79.8</td><td>91.4</td><td>85.7</td><td>83.3</td><td>86.0</td></tr>
+          <tr><td>LiveCodeBench</td><td>55.9</td><td>73.1</td><td>65.9</td><td>62.3</td><td>65.0</td></tr>
+          <tr><td>SWE-bench Verified</td><td>49.2</td><td>57.6</td><td>34.4</td><td>55.6</td><td>56.0</td></tr>
+          <tr><td>OpenAI-MRCR (128K)</td><td>35.8</td><td>51.5</td><td>27.7</td><td>76.1</td><td>73.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">来源：论文 Table 2（第 12–13 页）。数字为论文报告值，评测设置以原文为准。</p>
+
+    <div class="card-grid two stats-cards">
+      <div class="card">
+        <h3>训练成本</h3>
+        <p><strong>512 × H800 GPU</strong>，完整 RL 训练用时 <strong>3 周</strong>，租赁成本约 <strong>$534,700</strong>（Abstract / Section 3）。</p>
+      </div>
+      <div class="card">
+        <h3>长上下文亮点</h3>
+        <p>M1-40K 在 OpenAI-MRCR (128K) 上为 <strong>76.1</strong>，高于 DeepSeek-R1-0528 的 51.5；在 1M 上下文评测中为 58.6 / 56.2（Table 2）。</p>
+      </div>
+    </div>
+
+    <div class="demo-card" id="attention-cost-root">
+      <h3>小实验：注意力计算量随上下文长度增长</h3>
+      <p class="hint">模拟：softmax attention ∝ N²，Lightning Attention ∝ N（按演示比例归一化；非论文实测值）。</p>
+      <canvas id="attention-cost-canvas" width="760" height="280" aria-label="注意力开销随上下文长度增长示意图"></canvas>
+      <p class="hint">数据生成脚本：<code>scripts/experiments/attention_cost.py</code>；结果见 <code>src/data/attention-cost.json</code>。</p>
+    </div>
+  </div>
+</section>

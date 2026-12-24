@@ -1,0 +1,21 @@
+<section id="motivation" class="section">
+  <div class="container">
+    <p class="section-kicker">01 · Motivation</p>
+    <h2>为什么需要 Lightning Attention</h2>
+    <p class="lead">推理模型通过“想得更久”提升能力：生成越长，FLOPs 越多。问题在于，标准 softmax attention 的复杂度随长度平方增长，推理和 RL 训练都会被 rollout 成本卡住。</p>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>传统 softmax attention 的瓶颈</h3>
+        <p>注意力矩阵大小为 <code>N × N</code>，序列变长时计算量按 <code>O(N²)</code> 增长，长思考的生成延迟和显存开销迅速上升。</p>
+      </div>
+      <div class="card accent">
+        <h3>M1 的思路</h3>
+        <p>混合架构：用线性复杂度的 Lightning Attention 承担大部分层，再周期性插入一层 softmax attention，在效率与表达能力之间折中。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>论文给出的效率结论</strong>
+      <span>相比 DeepSeek-R1，M1 在 64K 生成长度下消耗不到 50% 的 FLOPs，在 100K 长度下约为 25%；原生上下文长度为 1M token，是 DeepSeek-R1 的 8 倍（Abstract；Section 1）。</span>
+    </div>
+  </div>
+</section>

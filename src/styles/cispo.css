@@ -1,0 +1,5 @@
+.math { font-family: "Cambria Math", "Times New Roman", serif; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.demo-card { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.demo-controls { display: flex; align-items: center; gap: 14px; margin: 14px 0; flex-wrap: wrap; }
+.demo-controls input[type="range"] { flex: 1; min-width: 200px; accent-color: var(--blue); }
+.mini-table { margin-top: 8px; }

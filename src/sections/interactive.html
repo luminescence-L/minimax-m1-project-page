@@ -1,0 +1,28 @@
+<section id="interactive" class="section">
+  <div class="container">
+    <p class="section-kicker">05 · Interactive</p>
+    <h2>40K / 80K 思考预算切换</h2>
+    <p class="lead">M1 发布 40K 与 80K 两种思考预算的版本，其中 40K 模型对应 80K 训练过程中的中间阶段（Abstract）。更大的预算通常带来更强推理，但生成时间与成本更高。</p>
+    <div class="demo-card" id="budget-root" data-budget="80k">
+      <div class="budget-toggle" role="group" aria-label="思考预算">
+        <button type="button" data-budget="40k">40K 预算</button>
+        <button type="button" data-budget="80k" class="active">80K 预算</button>
+      </div>
+      <div class="budget-panel" id="budget-panel">
+        <p class="budget-note" id="budget-note"></p>
+        <table class="mini-table">
+          <thead><tr><th>Benchmark</th><th>分数</th></tr></thead>
+          <tbody id="budget-table-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">数据来自 Table 2；80K 预算并不在所有指标上单调更好，例如 OpenAI-MRCR (128K) 上 40K 为 76.1、80K 为 73.4。</p>
+    </div>
+    <div class="card rl-loop">
+      <h3>RL 训练流程（示意）</h3>
+      <div class="loop">
+        <span>prompt</span><i>→</i><span>rollout</span><i>→</i><span>reward</span><i>→</i><span>policy update</span>
+      </div>
+      <p class="hint">简化示意：策略对问题采样多条回答，按规则或奖励模型打分，再用 CISPO 更新策略。</p>
+    </div>
+  </div>
+</section>

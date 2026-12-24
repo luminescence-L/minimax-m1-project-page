@@ -1,0 +1,25 @@
+<section id="limitations" class="section alt">
+  <div class="container">
+    <p class="section-kicker">06 · Limitations</p>
+    <h2>局限与讨论</h2>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>训练成本仍然很高</h3>
+        <p>虽然相对同类模型高效，但完整 RL 训练仍需 512 张 H800、三周、约 53.5 万美元（Abstract / Section 3），普通研究组难以直接复现。</p>
+      </div>
+      <div class="card">
+        <h3>长上下文并非越长越好</h3>
+        <p>在 OpenAI-MRCR 上，1M 设置的分数（M1-40K 58.6、M1-80K 56.2）明显低于 128K 设置的 76.1 / 73.4（Table 2），超长上下文仍有能力损失。</p>
+      </div>
+      <div class="card">
+        <h3>更大的预算不一定全面领先</h3>
+        <p>80K 相比 40K 在 AIME、LiveCodeBench、SWE-bench 上更高，但在 OpenAI-MRCR (128K)、TAU-bench (retail) 等指标上反而更低（Table 2）。</p>
+      </div>
+      <div class="card">
+        <h3>评测口径不完全一致</h3>
+        <p>论文对不同模型使用不同推理预算，且部分评测依赖外部 judge / scaffold（如 SWE-bench 用 Agentless、MultiChallenge 用 GPT-4o judge），跨表比较需谨慎（Section 5 / Table 2）。</p>
+      </div>
+    </div>
+    <p class="hint">以上数字均来自 arXiv:2506.13585v1，供讨论使用，不构成对论文结论的重新验证。</p>
+  </div>
+</section>

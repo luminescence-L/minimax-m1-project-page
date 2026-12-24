@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniMax-M1 — Scaling Test-Time Compute Efficiently with Lightning Attention</title>
+  <meta name="description" content="课程 Project Page：MiniMax-M1 论文的方法、实验与交互式解读。">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/hero.css">
+  <link rel="stylesheet" href="styles/method.css">
+  <link rel="stylesheet" href="styles/cispo.css">
+  <link rel="stylesheet" href="styles/experiments.css">
+  <link rel="stylesheet" href="styles/interactive.css">
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#hero">MiniMax-M1</a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#motivation">动机</a>
+        <a href="#method">混合注意力</a>
+        <a href="#cispo">CISPO</a>
+        <a href="#experiments">实验结果</a>
+        <a href="#interactive">交互演示</a>
+        <a href="#limitations">局限</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+<section id="hero" class="hero">
+  <div class="container hero-inner">
+    <p class="eyebrow">arXiv:2506.13585 · 2025-06-16 · MiniMax</p>
+    <h1>MiniMax-M1</h1>
+    <p class="hero-sub">Scaling Test-Time Compute Efficiently<br>with Lightning Attention</p>
+    <p class="hero-desc">首个开源的大规模混合注意力推理模型：用 Lightning Attention 与 CISPO 把长思考的推理成本压下来。</p>
+    <div class="hero-links">
+      <a class="btn primary" href="https://arxiv.org/abs/2506.13585">Paper (arXiv)</a>
+      <a class="btn" href="https://github.com/MiniMax-AI/MiniMax-M1">GitHub</a>
+      <a class="btn ghost" href="#motivation">阅读解读 ↓</a>
+    </div>
+    <div class="stat-grid">
+      <div class="stat"><strong>456B</strong><span>总参数</span></div>
+      <div class="stat"><strong>45.9B</strong><span>每 token 激活参数</span></div>
+      <div class="stat"><strong>1M</strong><span>原生上下文长度</span></div>
+      <div class="stat"><strong>$534.7K</strong><span>完整 RL 训练租赁成本</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="motivation" class="section">
+  <div class="container">
+    <p class="section-kicker">01 · Motivation</p>
+    <h2>为什么需要 Lightning Attention</h2>
+    <p class="lead">推理模型通过“想得更久”提升能力：生成越长，FLOPs 越多。问题在于，标准 softmax attention 的复杂度随长度平方增长，推理和 RL 训练都会被 rollout 成本卡住。</p>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>传统 softmax attention 的瓶颈</h3>
+        <p>注意力矩阵大小为 <code>N × N</code>，序列变长时计算量按 <code>O(N²)</code> 增长，长思考的生成延迟和显存开销迅速上升。</p>
+      </div>
+      <div class="card accent">
+        <h3>M1 的思路</h3>
+        <p>混合架构：用线性复杂度的 Lightning Attention 承担大部分层，再周期性插入一层 softmax attention，在效率与表达能力之间折中。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>论文给出的效率结论</strong>
+      <span>相比 DeepSeek-R1，M1 在 64K 生成长度下消耗不到 50% 的 FLOPs，在 100K 长度下约为 25%；原生上下文长度为 1M token，是 DeepSeek-R1 的 8 倍（Abstract；Section 1）。</span>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="section alt">
+  <div class="container">
+    <p class="section-kicker">02 · Method</p>
+    <h2>方法拆解：混合注意力</h2>
+    <p class="lead">MiniMax-M1 基于 MiniMax-Text-01：总计 456B 参数、每 token 激活 45.9B、32 个专家，采用混合注意力与 MoE 架构（Section 1）。</p>
+    <div class="split">
+      <div class="diagram-card">
+        <h3>每 8 层一个周期</h3>
+        <div class="hybrid-stack" aria-label="混合注意力堆叠示意">
+          <div class="layer lightning">Lightning Attention ×7</div>
+          <div class="layer softmax">Softmax Attention ×1</div>
+          <div class="layer lightning">Lightning Attention ×7</div>
+          <div class="layer softmax">Softmax Attention ×1</div>
+          <div class="layer-more">… 循环堆叠</div>
+        </div>
+        <p class="hint">示意：每 7 个 Lightning Attention 块后接 1 个 softmax 注意力块（Section 1）。</p>
+      </div>
+      <div>
+        <h3>Lightning Attention 是什么</h3>
+        <p>论文将其描述为线性注意力变体的 I/O-aware 实现（Section 1）。与 softmax attention 的 <code>O(N²)</code> 不同，它的计算量随序列长度线性增长，因而更适合扩展到几十万 token 的推理。</p>
+        <h3>为什么适合 1M 上下文</h3>
+        <p>标准注意力在长序列上既要算更大的注意力矩阵，也要更多 KV 缓存；Lightning Attention 的线性复杂度让长上下文和长思考在经济上可行。论文指出 M1 原生支持 1M token 上下文，约为 DeepSeek-R1 的 8 倍（Section 1）。</p>
+      </div>
+    </div>
+    <div class="chart-note">下方示意图为理解用的简化对比，不是论文原始图表；曲线按 O(N²) 与 O(N) 的示意比例绘制。</div>
+    <div class="diagram-card wide">
+      <h3>复杂度对比（示意）</h3>
+      <div class="bars">
+        <div class="bar-row"><span>1K</span><div class="bar-track"><div class="bar soft" style="width:4%"></div><div class="bar light" style="width:0.5%"></div></div><em>softmax 基线</em></div>
+        <div class="bar-row"><span>8K</span><div class="bar-track"><div class="bar soft" style="width:25%"></div><div class="bar light" style="width:4%"></div></div><em>softmax 约 64 倍</em></div>
+        <div class="bar-row"><span>64K</span><div class="bar-track"><div class="bar soft" style="width:100%"></div><div class="bar light" style="width:32%"></div></div><em>softmax 约 4096 倍</em></div>
+      </div>
+      <p class="hint">示意比例：以 1K 为基准。真实耗时还受 kernel 实现、硬件和 batch 影响，不等于实际 FLOPs 测量。</p>
+    </div>
+  </div>
+</section>
+
+<section id="cispo" class="section">
+  <div class="container">
+    <p class="section-kicker">03 · Algorithm</p>
+    <h2>CISPO：裁剪权重，而不是裁剪 token</h2>
+    <p class="lead">PPO/GRPO 通过裁剪 token 更新来约束策略变化，但 M1 的训练中发现：对推理很关键的反思类 token（如 “However”“Wait”）概率低、重要性采样比值高，容易被裁掉，导致后续 off-policy 更新拿不到它们的梯度。</p>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>核心变化</h3>
+        <p>CISPO（Clipped IS-weight Policy Optimization）保留所有 token 的梯度，只对重要性采样权重做上下限裁剪：</p>
+        <p class="math">r̂<sub>i,t</sub> = clip( r<sub>i,t</sub>, 1 − ε<sub>low</sub>, 1 + ε<sub>high</sub> )</p>
+        <p class="math">J = E[ Σ<sub>i</sub> Σ<sub>t</sub> sg(r̂<sub>i,t</sub>) · Â<sub>i,t</sub> · log π<sub>θ</sub>(o<sub>i,t</sub> | q, o<sub>i,&lt;t</sub>) ]</p>
+        <p>论文在实验中不设权重下界，只调 ε<sub>high</sub>（Section 3.1）。</p>
+      </div>
+      <div class="card accent">
+        <h3>论文里的对照结果</h3>
+        <p>在 Qwen2.5-32B-base 的受控实验（AIME 2024）中，CISPO 在相同训练步数下优于 GRPO 和 DAPO；达到与 DAPO 相当的性能只用了 50% 的训练步数。</p>
+        <p class="hint">来源：Figure 2 与 Section 3.1。</p>
+      </div>
+    </div>
+
+    <div class="demo-card" id="cispo-root">
+      <h3>交互演示：裁剪阈值如何影响梯度贡献</h3>
+      <p class="hint">简化演示。假设优势 Â 固定，拖动 ε 查看不同 token 的重要性采样权重被裁剪后的梯度权重；GRPO 会直接屏蔽越界 token 的贡献。</p>
+      <div class="demo-controls">
+        <label for="cispo-eps">ε<sub>high</sub>：<span id="cispo-eps-val">0.20</span></label>
+        <input id="cispo-eps" type="range" min="0.05" max="0.50" step="0.05" value="0.20">
+      </div>
+      <table class="mini-table" id="cispo-table">
+        <thead>
+          <tr><th>token</th><th>原始比值 r</th><th>GRPO 贡献</th><th>CISPO 贡献</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">当 r &gt; 1 + ε 时，GRPO 把该 token 的梯度置零；CISPO 仍保留该 token，但把权重夹到 1 + ε。</p>
+    </div>
+  </div>
+</section>
+
+<section id="experiments" class="section alt">
+  <div class="container">
+    <p class="section-kicker">04 · Results</p>
+    <h2>实验结果与训练成本</h2>
+    <p class="lead">下面整理论文 Table 2 中与推理、代码、软件工程和长上下文相关的关键数据；完整表格见原论文。</p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Benchmark</th><th>DeepSeek-R1</th><th>DeepSeek-R1-0528</th><th>Qwen3-235B-A22B</th><th>M1-40K</th><th>M1-80K</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>AIME 2024</td><td>79.8</td><td>91.4</td><td>85.7</td><td>83.3</td><td>86.0</td></tr>
+          <tr><td>LiveCodeBench</td><td>55.9</td><td>73.1</td><td>65.9</td><td>62.3</td><td>65.0</td></tr>
+          <tr><td>SWE-bench Verified</td><td>49.2</td><td>57.6</td><td>34.4</td><td>55.6</td><td>56.0</td></tr>
+          <tr><td>OpenAI-MRCR (128K)</td><td>35.8</td><td>51.5</td><td>27.7</td><td>76.1</td><td>73.4</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">来源：论文 Table 2（第 12–13 页）。数字为论文报告值，评测设置以原文为准。</p>
+
+    <div class="card-grid two stats-cards">
+      <div class="card">
+        <h3>训练成本</h3>
+        <p><strong>512 × H800 GPU</strong>，完整 RL 训练用时 <strong>3 周</strong>，租赁成本约 <strong>$534,700</strong>（Abstract / Section 3）。</p>
+      </div>
+      <div class="card">
+        <h3>长上下文亮点</h3>
+        <p>M1-40K 在 OpenAI-MRCR (128K) 上为 <strong>76.1</strong>，高于 DeepSeek-R1-0528 的 51.5；在 1M 上下文评测中为 58.6 / 56.2（Table 2）。</p>
+      </div>
+    </div>
+
+    <div class="demo-card" id="attention-cost-root">
+      <h3>小实验：注意力计算量随上下文长度增长</h3>
+      <p class="hint">模拟：softmax attention ∝ N²，Lightning Attention ∝ N（按演示比例归一化；非论文实测值）。</p>
+      <canvas id="attention-cost-canvas" width="760" height="280" aria-label="注意力开销随上下文长度增长示意图"></canvas>
+      <p class="hint">数据生成脚本：<code>scripts/experiments/attention_cost.py</code>；结果见 <code>src/data/attention-cost.json</code>。</p>
+    </div>
+  </div>
+</section>
+
+<section id="interactive" class="section">
+  <div class="container">
+    <p class="section-kicker">05 · Interactive</p>
+    <h2>40K / 80K 思考预算切换</h2>
+    <p class="lead">M1 发布 40K 与 80K 两种思考预算的版本，其中 40K 模型对应 80K 训练过程中的中间阶段（Abstract）。更大的预算通常带来更强推理，但生成时间与成本更高。</p>
+    <div class="demo-card" id="budget-root" data-budget="80k">
+      <div class="budget-toggle" role="group" aria-label="思考预算">
+        <button type="button" data-budget="40k">40K 预算</button>
+        <button type="button" data-budget="80k" class="active">80K 预算</button>
+      </div>
+      <div class="budget-panel" id="budget-panel">
+        <p class="budget-note" id="budget-note"></p>
+        <table class="mini-table">
+          <thead><tr><th>Benchmark</th><th>分数</th></tr></thead>
+          <tbody id="budget-table-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">数据来自 Table 2；80K 预算并不在所有指标上单调更好，例如 OpenAI-MRCR (128K) 上 40K 为 76.1、80K 为 73.4。</p>
+    </div>
+    <div class="card rl-loop">
+      <h3>RL 训练流程（示意）</h3>
+      <div class="loop">
+        <span>prompt</span><i>→</i><span>rollout</span><i>→</i><span>reward</span><i>→</i><span>policy update</span>
+      </div>
+      <p class="hint">简化示意：策略对问题采样多条回答，按规则或奖励模型打分，再用 CISPO 更新策略。</p>
+    </div>
+  </div>
+</section>
+
+<section id="limitations" class="section alt">
+  <div class="container">
+    <p class="section-kicker">06 · Limitations</p>
+    <h2>局限与讨论</h2>
+    <div class="card-grid two">
+      <div class="card">
+        <h3>训练成本仍然很高</h3>
+        <p>虽然相对同类模型高效，但完整 RL 训练仍需 512 张 H800、三周、约 53.5 万美元（Abstract / Section 3），普通研究组难以直接复现。</p>
+      </div>
+      <div class="card">
+        <h3>长上下文并非越长越好</h3>
+        <p>在 OpenAI-MRCR 上，1M 设置的分数（M1-40K 58.6、M1-80K 56.2）明显低于 128K 设置的 76.1 / 73.4（Table 2），超长上下文仍有能力损失。</p>
+      </div>
+      <div class="card">
+        <h3>更大的预算不一定全面领先</h3>
+        <p>80K 相比 40K 在 AIME、LiveCodeBench、SWE-bench 上更高，但在 OpenAI-MRCR (128K)、TAU-bench (retail) 等指标上反而更低（Table 2）。</p>
+      </div>
+      <div class="card">
+        <h3>评测口径不完全一致</h3>
+        <p>论文对不同模型使用不同推理预算，且部分评测依赖外部 judge / scaffold（如 SWE-bench 用 Agentless、MultiChallenge 用 GPT-4o judge），跨表比较需谨慎（Section 5 / Table 2）。</p>
+      </div>
+    </div>
+    <p class="hint">以上数字均来自 arXiv:2506.13585v1，供讨论使用，不构成对论文结论的重新验证。</p>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>课程 Project Page · 基于 arXiv:2506.13585v1 整理与再创作</p>
+      <p class="footer-links">
+        <a href="https://arxiv.org/abs/2506.13585">arXiv</a>
+        <a href="https://github.com/MiniMax-AI/MiniMax-M1">官方代码</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/cispo-demo.js"></script>
+  <script src="js/attention-cost.js"></script>
+  <script src="js/budget-demo.js"></script>
+</body>
+</html>
