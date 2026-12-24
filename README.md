@@ -21,8 +21,7 @@ A course project page for **MiniMax-M1: Scaling Test-Time Compute Efficiently wi
 ```
 src/          页面片段、样式、脚本、数据、资源
 scripts/      构建脚本与小实验
-site/         构建产物，GitHub Pages 从这里部署
-docs/         分工、设计变量与提示词记录
+docs/         构建产物（index.html、styles/、js/、data/）以及分工、提示词记录等文档；GitHub Pages 从这里部署
 ```
 
 ## 构建
@@ -31,10 +30,10 @@ docs/         分工、设计变量与提示词记录
 python scripts/build.py
 ```
 
-构建完成后直接打开 `site/index.html`，或本地起一个静态服务器：
+构建完成后直接打开 `docs/index.html`，或本地起一个静态服务器：
 
 ```
-python -m http.server 8000 -d site
+python -m http.server 8000 -d docs
 ```
 
 然后在浏览器访问 http://localhost:8000 。
