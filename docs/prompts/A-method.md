@@ -1,7 +1,7 @@
-# 组员 A 提示词记录
+# 组员 A 提示词与交互记录
 
-## 任务
-混合注意力方法板块与两张示意图。
-
-## 提示词
-读 arXiv:2506.13585 的模型架构章节（Introduction / Section 2 附近），只输出 `src/sections/method-attention.html`、`src/styles/method.css` 和两张 SVG（`hybrid-stack.svg`、`lightning-vs-softmax.svg`）。要求：三个小节（混合堆叠、Lightning vs softmax、为什么适合 1M 上下文）；SVG 不依赖外部库、文字不重叠；所有数字标注 [Section] 出处。
+## 记录 1：混合注意力板块、样式与周期动画
+- **任务**：按分工方案实现 `src/sections/method-attention.html`、`src/styles/method.css`、`src/js/method-anim.js`。
+- **提示词要点**：检索 arXiv:2506.13585 架构口径，自绘 7+1 堆叠与复杂度示意（不搬运原图），JS 用 IIFE 限定在本 section 内，无外部依赖。
+- **输出摘要**：生成 3 步 How it works、7+1 周期高亮轨道与播放/暂停/重置脚本、无 JS 降级 SVG 及 O(N²) vs O(N) 示意卡片。
+- **人工修改点**：将根锚点从 `#method-attention` 对齐为仓库导航使用的 `#method`；合并前复核论文原文层数比例与表号/节号并补齐截图。

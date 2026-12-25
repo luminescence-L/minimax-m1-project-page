@@ -1,17 +1,129 @@
-.split { display: grid; grid-template-columns: 1.05fr 1fr; gap: 22px; align-items: start; margin-bottom: 20px; }
-.diagram-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-.diagram-card.wide { margin-top: 12px; }
-.hybrid-stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
-.layer { padding: 10px 14px; border-radius: 9px; font-weight: 600; font-size: 0.92rem; text-align: center; }
-.layer.lightning { background: var(--blue-soft); color: #1e3a8a; border: 1px solid #93c5fd; }
-.layer.softmax { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-.layer-more { text-align: center; color: var(--muted); font-size: 0.85rem; }
-.bars { display: flex; flex-direction: column; gap: 12px; margin: 14px 0; }
-.bar-row { display: grid; grid-template-columns: 48px 1fr 110px; gap: 10px; align-items: center; font-size: 0.86rem; color: var(--muted); }
-.bar-track { position: relative; height: 28px; background: #f1f5f9; border-radius: 7px; overflow: hidden; }
-.bar { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; }
-.bar.soft { background: #93c5fd; opacity: 0.75; }
-.bar.light { background: var(--blue); }
-.bar-row em { font-style: normal; text-align: right; }
-.chart-note { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
-@media (max-width: 720px) { .split { grid-template-columns: 1fr; } .bar-row { grid-template-columns: 40px 1fr 86px; font-size: 0.78rem; } }
+#method .method-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+#method .kpi-value {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+#method .kpi-label {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+#method .steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+#method .step-num {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.14);
+  margin-bottom: 0.5rem;
+}
+
+#method .method-player {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+#method .player-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+#method .player-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#method .cycle-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+@media (min-width: 768px) {
+  #method .cycle-track {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+#method .cycle-block {
+  padding: 0.65rem 0.5rem;
+  border-radius: 10px;
+  text-align: center;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+#method .cycle-block.is-lightning {
+  background: rgba(37, 99, 235, 0.1);
+}
+
+#method .cycle-block.is-softmax {
+  background: rgba(217, 119, 6, 0.14);
+}
+
+#method .cycle-block.is-active {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 2px currentColor;
+  opacity: 1;
+}
+
+#method .layer-tag,
+#method .layer-name {
+  display: block;
+}
+
+#method .layer-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#method .layer-name {
+  font-size: 0.85rem;
+  margin-top: 0.2rem;
+}
+
+#method .diagram-box {
+  margin-top: 1rem;
+  overflow-x: auto;
+}
+
+#method .diagram-box svg,
+#method .complexity-grid svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+#method .complexity-grid {
+  margin-top: 1.75rem;
+}
+
+#method .complexity-badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.85;
+}

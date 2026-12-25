@@ -1,36 +1,152 @@
-<section id="method" class="section alt">
+<section id="method" class="section method-section" aria-labelledby="method-attention-title">
   <div class="container">
-    <p class="section-kicker">02 · Method</p>
-    <h2>方法拆解：混合注意力</h2>
-    <p class="lead">MiniMax-M1 基于 MiniMax-Text-01：总计 456B 参数、每 token 激活 45.9B、32 个专家，采用混合注意力与 MoE 架构（Section 1）。</p>
-    <div class="split">
-      <div class="diagram-card">
-        <h3>每 8 层一个周期</h3>
-        <div class="hybrid-stack" aria-label="混合注意力堆叠示意">
-          <div class="layer lightning">Lightning Attention ×7</div>
-          <div class="layer softmax">Softmax Attention ×1</div>
-          <div class="layer lightning">Lightning Attention ×7</div>
-          <div class="layer softmax">Softmax Attention ×1</div>
-          <div class="layer-more">… 循环堆叠</div>
-        </div>
-        <p class="hint">示意：每 7 个 Lightning Attention 块后接 1 个 softmax 注意力块（Section 1）。</p>
+    <header class="section-header">
+      <p class="section-kicker">Method Breakdown · Hybrid Attention</p>
+      <h2 id="method-attention-title">混合注意力与 7+1 周期架构</h2>
+      <p class="section-lead">
+        MiniMax-M1 在 MoE 骨干中采用混合注意力：每 7 个 Lightning Attention 块后接 1 个 softmax attention 块，兼顾 1M 上下文吞吐与全局对齐（Section 1 / Abstract）。
+      </p>
+    </header>
+
+    <div class="method-kpis" role="list">
+      <div class="card kpi-card" role="listitem">
+        <span class="kpi-value">456B / 45.9B</span>
+        <span class="kpi-label">总参数 / 激活参数 · 32 experts（Abstract / Section 1）</span>
       </div>
-      <div>
-        <h3>Lightning Attention 是什么</h3>
-        <p>论文将其描述为线性注意力变体的 I/O-aware 实现（Section 1）。与 softmax attention 的 <code>O(N²)</code> 不同，它的计算量随序列长度线性增长，因而更适合扩展到几十万 token 的推理。</p>
-        <h3>为什么适合 1M 上下文</h3>
-        <p>标准注意力在长序列上既要算更大的注意力矩阵，也要更多 KV 缓存；Lightning Attention 的线性复杂度让长上下文和长思考在经济上可行。论文指出 M1 原生支持 1M token 上下文，约为 DeepSeek-R1 的 8 倍（Section 1）。</p>
+      <div class="card kpi-card" role="listitem">
+        <span class="kpi-value">1M Context</span>
+        <span class="kpi-label">原生输入上下文长度（Abstract / Section 1）</span>
+      </div>
+      <div class="card kpi-card" role="listitem">
+        <span class="kpi-value">&lt;50% / ~25%</span>
+        <span class="kpi-label">64K / 100K 生成估算 FLOPs 相对基准（Section 1）</span>
       </div>
     </div>
-    <div class="chart-note">下方示意图为理解用的简化对比，不是论文原始图表；曲线按 O(N²) 与 O(N) 的示意比例绘制。</div>
-    <div class="diagram-card wide">
-      <h3>复杂度对比（示意）</h3>
-      <div class="bars">
-        <div class="bar-row"><span>1K</span><div class="bar-track"><div class="bar soft" style="width:4%"></div><div class="bar light" style="width:0.5%"></div></div><em>softmax 基线</em></div>
-        <div class="bar-row"><span>8K</span><div class="bar-track"><div class="bar soft" style="width:25%"></div><div class="bar light" style="width:4%"></div></div><em>softmax 约 64 倍</em></div>
-        <div class="bar-row"><span>64K</span><div class="bar-track"><div class="bar soft" style="width:100%"></div><div class="bar light" style="width:32%"></div></div><em>softmax 约 4096 倍</em></div>
+
+    <div class="method-how" aria-label="How it works">
+      <h3>How it works（3 步拆解）</h3>
+      <ol class="steps-grid">
+        <li class="card step-card">
+          <span class="step-num">01</span>
+          <strong>输入 token 进入混合骨干</strong>
+          <p>长上下文与思考 token 统一进入稀疏 MoE 混合层，控制单步激活算力。</p>
+        </li>
+        <li class="card step-card">
+          <span class="step-num">02</span>
+          <strong>7 个 Lightning 块提特征</strong>
+          <p>线性注意力变体的 I/O-aware 实现以递推状态处理长序列，降低边际开销。</p>
+        </li>
+        <li class="card step-card">
+          <span class="step-num">03</span>
+          <strong>每 8 层 Softmax 块做全局交互</strong>
+          <p>周期性穿插 softmax attention 锚定跨段依赖与精细检索。</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="method-player" data-method-player>
+      <div class="player-toolbar">
+        <div>
+          <h3 class="player-title">每 8 层一个周期 · 交互演示</h3>
+          <p class="player-status" data-step-caption>
+            静态视图：第 1–7 层为 Lightning Attention（线性状态），第 8 层为 Softmax Attention（全局锚定）。
+          </p>
+        </div>
+        <div class="player-actions" role="group" aria-label="周期动画控制">
+          <button type="button" class="btn btn-primary" data-action="toggle">播放</button>
+          <button type="button" class="btn btn-ghost" data-action="reset">重置</button>
+        </div>
       </div>
-      <p class="hint">示意比例：以 1K 为基准。真实耗时还受 kernel 实现、硬件和 batch 影响，不等于实际 FLOPs 测量。</p>
+
+      <div class="cycle-track" role="list" aria-label="7+1 混合注意力层周期">
+        <div class="cycle-block is-lightning" role="listitem" data-layer="1" data-note="L1：Lightning Attention 线性递推，更新隐藏状态，避免全序列 KV 膨胀。">
+          <span class="layer-tag">L1</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="2" data-note="L2：Lightning Attention 继续累积长程上下文特征。">
+          <span class="layer-tag">L2</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="3" data-note="L3：Lightning Attention 保持常数级状态更新节奏。">
+          <span class="layer-tag">L3</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="4" data-note="L4：Lightning Attention 承接长思维链（40K/80K）中间表征。">
+          <span class="layer-tag">L4</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="5" data-note="L5：Lightning Attention 维持低显存带宽占用。">
+          <span class="layer-tag">L5</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="6" data-note="L6：Lightning Attention 完成第 6 步局部与递推特征抽取。">
+          <span class="layer-tag">L6</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-lightning" role="listitem" data-layer="7" data-note="L7：第 7 个 Lightning 块收尾，准备交由全局注意力对齐。">
+          <span class="layer-tag">L7</span>
+          <span class="layer-name">Lightning</span>
+        </div>
+        <div class="cycle-block is-softmax" role="listitem" data-layer="8" data-note="L8：Softmax Attention 周期锚定，强化跨段检索与推理一致性。">
+          <span class="layer-tag">L8</span>
+          <span class="layer-name">Softmax</span>
+        </div>
+      </div>
+
+      <figure class="diagram-box">
+        <svg viewBox="0 0 880 180" width="880" height="180" role="img" aria-label="7+1 混合注意力堆叠示意图">
+          <rect x="0" y="0" width="880" height="180" rx="12" fill="currentColor" fill-opacity="0.04"/>
+          <text x="24" y="34" font-size="14" font-weight="600" fill="currentColor">7+1 混合堆叠示意（自绘，非论文原图）</text>
+          <g transform="translate(24,56)">
+            <rect x="0" y="0" width="94" height="54" rx="8" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb"/>
+            <text x="47" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">L1–L7</text>
+            <text x="47" y="42" text-anchor="middle" font-size="11" fill="currentColor">Lightning</text>
+
+            <rect x="106" y="0" width="86" height="54" rx="8" fill="#d97706" fill-opacity="0.18" stroke="#d97706"/>
+            <text x="149" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">L8</text>
+            <text x="149" y="42" text-anchor="middle" font-size="11" fill="currentColor">Softmax</text>
+
+            <rect x="204" y="0" width="94" height="54" rx="8" fill="#2563eb" fill-opacity="0.16" stroke="#2563eb"/>
+            <text x="251" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">L9–L15</text>
+            <text x="251" y="42" text-anchor="middle" font-size="11" fill="currentColor">Lightning</text>
+
+            <rect x="310" y="0" width="86" height="54" rx="8" fill="#d97706" fill-opacity="0.18" stroke="#d97706"/>
+            <text x="353" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">L16</text>
+            <text x="353" y="42" text-anchor="middle" font-size="11" fill="currentColor">Softmax</text>
+
+            <rect x="412" y="0" width="420" height="54" rx="8" fill="#7c3aed" fill-opacity="0.12" stroke="#7c3aed" stroke-dasharray="5 4"/>
+            <text x="622" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">每层搭配稀疏 MoE FFN（32 experts · 45.9B active）</text>
+            <text x="622" y="42" text-anchor="middle" font-size="11" fill="currentColor">I/O-aware 线性递推降低长上下文与 RL 采样边际成本</text>
+          </g>
+          <text x="24" y="148" font-size="12" fill="currentColor" opacity="0.8">
+            要点：Lightning Attention 承担长序列主干，Softmax 周期性校准全局对齐（Section 1 / Abstract）。
+          </text>
+        </svg>
+      </figure>
+    </div>
+
+    <div class="card-grid two complexity-grid">
+      <article class="card">
+        <h3>Softmax Attention（示意）</h3>
+        <p class="complexity-badge">复杂度直觉：O(N²)</p>
+        <p>全序列两两交互矩阵随长度二次方膨胀，KV cache 与注意力计算在 1M 上下文下极易成为瓶颈。</p>
+        <svg viewBox="0 0 320 90" width="320" height="90" role="img" aria-label="Softmax O(N^2) 复杂度示意">
+          <rect x="0" y="0" width="320" height="90" rx="8" fill="#ef4444" fill-opacity="0.08"/>
+          <path d="M 24 74 Q 180 68 296 14" fill="none" stroke="#dc2626" stroke-width="3"/>
+          <text x="24" y="26" font-size="12" font-weight="600" fill="currentColor">二次方增长（示意）</text>
+        </svg>
+      </article>
+
+      <article class="card">
+        <h3>Lightning Attention（示意）</h3>
+        <p class="complexity-badge">复杂度直觉：O(N)</p>
+        <p>通过线性状态递推与 I/O-aware 分块减少显存读写放大，使长生成与 1M 输入具备可行吞吐。</p>
+        <svg viewBox="0 0 320 90" width="320" height="90" role="img" aria-label="Lightning O(N) 复杂度示意">
+          <rect x="0" y="0" width="320" height="90" rx="8" fill="#10b981" fill-opacity="0.08"/>
+          <line x1="24" y1="74" x2="296" y2="34" stroke="#059669" stroke-width="3"/>
+          <text x="24" y="26" font-size="12" font-weight="600" fill="currentColor">近似线性增长（示意）</text>
+        </svg>
+      </article>
     </div>
   </div>
 </section>
