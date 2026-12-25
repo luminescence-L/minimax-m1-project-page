@@ -49,12 +49,29 @@ minimax-m1-project-page/
 └─ README.md
 ```
 
-操作流程：
+协作方式：**每人提交自己的新分支，组长最后统一合并**。
 
-1. 每人拿到下面的任务卡后，交给 AI（可附一句：“请检索 arXiv:2506.13585 并参考 LoopViM/CAT4D 对应板块，按本任务卡实现我负责的文件”）。
-2. AI 自行查论文、参考优秀页面，生成该成员的文件。
-3. 组员检查页面（能打开、交互正常、没有搬运原图），把文件交给组长或在分支提交 PR。
-4. 组长运行 `python scripts/build.py`，检查后提交并 push，GitHub Pages 自动更新。
+1. 每人从 main 拉一个自己的分支：
+   `git checkout main && git pull && git checkout -b feat/A-method`
+   （组长 `feat/scaffold`，A `feat/A-method`，B `feat/B-cispo`，C `feat/C-experiments`，D `feat/D-interactive`）
+2. 把下面的任务卡交给 AI（可附一句：“请检索 arXiv:2506.13585 并参考 LoopViM/CAT4D 对应板块，按本任务卡实现我负责的文件；先读仓库里的 src/template.html 和 src/styles/base.css”）。
+3. AI 自行查论文、参考优秀页面，生成该成员的文件；组员检查页面（能打开、交互正常、没有搬运原图），只提交自己名下的文件到自己的分支，push 后在 GitHub 开 Pull Request（PR）。
+4. 组长在 PR 里检查，运行 `python scripts/build.py`，检查通过后合并到 main；GitHub Pages 自动更新。
+5. 如果组员不会用本地 Git：也可以在 GitHub 网页上新建同名分支，查看文件后点“Edit file → Create a new branch”，把 AI 输出的完整文件粘贴进去，再开 PR；或者把 AI 输出发给组长，由组长代为提交到对应分支。
+
+分支/PR 约定：
+
+- 不要直接往 main 提交；只改自己任务卡列出的文件，不要改别人的文件；
+- `src/template.html`、`scripts/build.py`、`docs/index.html`、`README.md` 由组长维护；需要新增脚本或样式文件时先告诉组长加进 template；
+- PR 标题用 `[A] method-attention`、`[B] cispo`、`[C] experiments`、`[D] interactive` 这种格式，PR 描述写清改了什么、验收结果和截图；
+- 合并前由组长统一解决冲突，合并后负责再构建一次。
+
+### 交给 AI 前必须遵守的四条
+
+1. 开始前先读仓库里的 `src/template.html` 和 `src/styles/base.css`；拿不到这两个文件就先向组长要，不要自行假设 class 或变量。
+2. 无法访问 arXiv:2506.13585 或看不到 Table 2 数据时，停下来向组长要论文/数据表，**禁止编造数字和公式**。
+3. 一次只输出一个完整文件，避免回答被截断；不要输出“其余不变”或省略号。
+4. 输出前自查：section id 正确且不重复、不引用外部库、375px 宽度不横向溢出、交互按钮真实可点、所有论文数字都写出处（Table/Section）。
 
 写作/技术约定：
 
@@ -76,7 +93,7 @@ minimax-m1-project-page/
 2. 首屏加主视觉：内嵌 SVG 动画——“思考 token 流 → 7 个 Lightning 块 + 1 个 Softmax 块 → 输出”，CSS 动画 + Play/暂停按钮（参考 LoopViM 首屏的视频感，但不要求真实视频）。
 3. 重做 `src/sections/motivation.html`：解释 long-CoT 的 FLOPs 问题（softmax O(N²)）；对比“传统全注意力 vs M1 混合注意力”，做成可切换卡片（参考 CAT4D 的固定/可变对比切换）；给出 64K <50% FLOPs、100K 约 25%、“1M 上下文是 R1 的 8 倍”等数据。
 4. 在首屏或页尾加可折叠的 BibTeX 引用块（样式参考 LoopViM/CAT4D）。
-5. 维护 `src/template.html`、`scripts/build.py`、`docs/`、部署 Pages、最终 QA 和打包。
+5. 维护 `src/template.html`、`scripts/build.py`、`docs/`、部署 Pages，审核并合并成员的 PR（分支）后重新构建，最终 QA 和打包。
 
 **文件**：`src/sections/hero.html`、`src/sections/motivation.html`、`src/styles/hero.css`、`src/styles/motivation.css`
 
